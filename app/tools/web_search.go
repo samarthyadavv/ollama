@@ -79,10 +79,7 @@ func (w *WebSearch) Execute(ctx context.Context, args map[string]any) (any, stri
 		return nil, "", fmt.Errorf("query must be a non-empty string")
 	}
 
-	maxResults := 5
-	if v, ok := args["max_results"].(float64); ok && int(v) > 0 {
-		maxResults = int(v)
-	}
+	maxResults := searchResultLimit(args["max_results"])
 
 	result, err := performWebSearch(ctx, queryStr, maxResults)
 	if err != nil {
@@ -149,4 +146,19 @@ func performWebSearch(ctx context.Context, query string, maxResults int) (*Searc
 	}
 
 	return &result, nil
+}
+
+// searchResultLimit accepts both native integers and JSON-decoded numbers.
+func searchResultLimit(value any) int {
+	switch n := value.(type) {
+	case int:
+		if n > 0 {
+			return n
+		}
+	case float64:
+		if i := int(n); i > 0 && float64(i) == n {
+			return i
+		}
+	}
+	return 5
 }

@@ -133,10 +133,7 @@ func (b *BrowserSearch) Execute(ctx context.Context, args map[string]any) (any, 
 		return nil, "", fmt.Errorf("query parameter is required")
 	}
 
-	topn, ok := args["topn"].(int)
-	if !ok {
-		topn = 5
-	}
+	topn := searchResultLimit(args["topn"])
 
 	searchArgs := map[string]any{
 		"queries":     []any{query},
